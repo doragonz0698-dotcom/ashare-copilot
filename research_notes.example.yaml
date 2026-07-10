@@ -1,0 +1,49 @@
+metadata:
+  generated_at: "2026-07-03T08:20:00+08:00"
+  source: "manual_or_collector"
+items:
+  - code: "002384.SZ"
+    name: "东山精密"
+    category: "company"
+    evidence_type: "company_event"
+    subject: "PCB/消费电子事件线索"
+    summary: "示例：若公司公告、龙虎榜、业绩预告或产业订单与近期强势价格互相印证，则在持仓计划中标为公司事件证据；若价格大涨但缺少基本面解释，则保留为待审缺口。"
+    direction: "support"
+    confidence: "medium"
+    published_at: "2026-07-02"
+    source: "manual_note"
+    source_url: ""
+    related_codes:
+      - "002384.SZ"
+    related_sectors:
+      - "消费电子"
+      - "PCB"
+    ai_questions:
+      - "公司事件是否能解释当前涨幅，还是只是价格先动？"
+  - category: "sector"
+    evidence_type: "industry_context"
+    subject: "PCB/AI 算力产业链"
+    summary: "示例：行业景气、扩产、订单、价格或库存变化可作为行业证据进入持仓计划，但需要与个股走势和估值位置对照，不能单独变成买入理由。"
+    direction: "support"
+    confidence: "medium"
+    related_sectors:
+      - "PCB"
+      - "AI算力"
+    related_codes:
+      - "002384.SZ"
+  - category: "macro"
+    evidence_type: "global_market"
+    subject: "隔夜海外市场"
+    summary: "示例：纳指、美元、黄金、铜、锂、人民币汇率、利率预期等变化，作为盘前风险偏好和相关行业映射线索。"
+    direction: "neutral"
+    confidence: "medium"
+  - category: "risk"
+    evidence_type: "portfolio_risk"
+    subject: "组合集中度"
+    summary: "示例：若推荐持仓过度集中在单一行业或高波动方向，需要降低推荐置信度或把部分行放入扩展复核。"
+    direction: "risk"
+    confidence: "medium"
+us_market: []
+sectors: []
+companies: []
+risks: []

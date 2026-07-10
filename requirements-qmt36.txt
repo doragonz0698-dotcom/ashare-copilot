@@ -1,0 +1,5 @@
+# For QMT bundled Python 3.6.8.
+# pandas is already bundled in the tested QMT Python environment.
+PyYAML==5.4.1
+rich==12.6.0
+python-dotenv==0.20.0

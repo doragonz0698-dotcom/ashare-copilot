@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AShare Copilot</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260710-report-filter-kind-map">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>AShare Copilot</h1>
+          <p id="subtitle">本地行情监控</p>
+        </div>
+        <div class="status-wrap">
+          <span id="modeBadge" class="badge">--</span>
+          <span id="statusBadge" class="status starting">启动中</span>
+        </div>
+      </header>
+
+      <aside class="app-sidebar" aria-label="看板菜单">
+        <div class="sidebar-brand">
+          <strong>AShare Copilot</strong>
+          <span>本地看盘副驾驶</span>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">工作台</div>
+          <button type="button" data-dashboard-view="overview" class="active">总览</button>
+          <button type="button" data-dashboard-view="preopen">预开盘控制</button>
+          <button type="button" data-dashboard-view="goals">目标进度</button>
+          <button type="button" data-dashboard-view="audit">决策链审计</button>
+          <button type="button" data-dashboard-view="actions">今日待办</button>
+          <button type="button" data-dashboard-view="postmarket">盘后复盘</button>
+          <button type="button" data-dashboard-view="reports">报告文档库</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">账户与计划</div>
+          <button type="button" data-dashboard-view="holdings">持仓状态</button>
+          <button type="button" data-dashboard-view="plan">精选持仓计划</button>
+          <button type="button" data-dashboard-view="portfolio">样本池复核</button>
+          <button type="button" data-dashboard-view="risk">观察池风险</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">研究与样本</div>
+          <button type="button" data-dashboard-view="candidates">候选样本池</button>
+          <button type="button" data-dashboard-view="candidateHistory">候选跟踪</button>
+          <button type="button" data-dashboard-view="readiness">盘前准备</button>
+          <button type="button" data-dashboard-view="researchRun">研究运行</button>
+          <button type="button" data-dashboard-view="schedule">盘前定时</button>
+          <button type="button" data-dashboard-view="premarket">盘前简报</button>
+          <button type="button" data-dashboard-view="external">外部线索</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">监控与记录</div>
+          <button type="button" data-dashboard-view="quotes">观察池监控</button>
+          <button type="button" data-dashboard-view="events">精选提醒/风控</button>
+          <button type="button" data-dashboard-view="memory">决策记忆</button>
+          <button type="button" data-dashboard-view="settings">观察池设置</button>
+          <button type="button" data-dashboard-view="all">全部看板</button>
+        </div>
+      </aside>
+
+      <section class="metrics" aria-label="运行状态">
+        <div class="metric">
+          <span class="metric-label">观察池</span>
+          <strong id="stockCount">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">行情次数</span>
+          <strong id="tickCount">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">最近更新（中国大陆时间/北京时间）</span>
+          <strong id="serverTime">--</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">状态</span>
+          <strong id="statusText">等待行情</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">研究数据</span>
+          <strong id="researchStatus">--</strong>
+        </div>
+      </section>
+
+      <section class="panel preopen-control-panel">
+        <div class="panel-head">
+          <h2>预开盘控制</h2>
+          <div class="panel-head-actions">
+            <button id="refreshPreopenHoldingsBtn" type="button">只读刷新持仓</button>
+            <button id="runPreopenOfficialRefreshBtn" type="button" class="primary">刷新正式计划</button>
+            <span id="preopenControlGenerated">--</span>
+          </div>
+        </div>
+        <div id="preopenOfficialJobStatus" class="job-status idle">正式刷新：未手动运行</div>
+        <div id="preopenControl" class="preopen-control-body">
+          <div class="empty-block">等待预开盘控制状态...</div>
+        </div>
+      </section>
+
+      <section class="panel goal-progress-panel">
+        <div class="panel-head">
+          <h2>目标进度</h2>
+          <span id="goalProgressGenerated">--</span>
+        </div>
+        <div id="goalCompletionSummary" class="goal-completion-summary">
+          <div class="empty-block">等待总目标摘要...</div>
+        </div>
+        <div id="goalProgress" class="goal-progress-body">
+          <div class="empty-block">等待目标进度...</div>
+        </div>
+      </section>
+
+      <section class="panel decision-audit-panel">
+        <div class="panel-head">
+          <h2>决策链审计</h2>
+          <span id="decisionChainAuditGenerated">--</span>
+        </div>
+        <div id="decisionChainAudit" class="goal-progress-body">
+          <div class="empty-block">等待决策链审计...</div>
+        </div>
+      </section>
+
+      <section class="panel today-actions-panel">
+        <div class="panel-head">
+          <h2>今日待办</h2>
+          <div class="panel-head-actions">
+            <button id="copyAnalysisContextBtn" type="button">复制分析包</button>
+            <span id="todayActionsGenerated">--</span>
+          </div>
+        </div>
+        <div id="todayActions" class="today-actions-body">
+          <div class="empty-block">等待今日待办...</div>
+        </div>
+      </section>
+
+      <section class="panel readiness-panel">
+        <div class="panel-head">
+          <h2>盘前准备状态</h2>
+          <div class="panel-head-actions">
+            <button id="dryRunPremarketJobBtn" type="button">试运行</button>
+            <button id="runPremarketJobBtn" type="button" class="primary">运行刷新</button>
+            <span id="premarketReadinessGenerated">--</span>
+          </div>
+        </div>
+        <div id="premarketJobStatus" class="job-status idle">盘前刷新：未手动运行</div>
+        <div id="premarketReadiness" class="readiness-body">
+          <div class="empty-block">等待盘前准备状态...</div>
+        </div>
+      </section>
+
+      <section class="panel research-run-panel">
+        <div class="panel-head">
+          <h2>研究运行状态</h2>
+          <div class="panel-head-actions">
+            <button id="dryRunResearchExpandJobBtn" type="button">试运行扩展</button>
+            <button id="runResearchExpandJobBtn" type="button" class="primary">扩展历史</button>
+            <span id="researchRunGenerated">--</span>
+          </div>
+        </div>
+        <div id="researchExpandJobStatus" class="job-status idle">历史扩展：未手动运行</div>
+        <div id="researchRunStatus" class="research-run-body">
+          <div class="empty-block">暂无研究运行状态</div>
+        </div>
+      </section>
+
+      <section class="panel schedule-panel">
+        <div class="panel-head">
+          <h2>盘前定时</h2>
+          <span id="scheduleGenerated">--</span>
+        </div>
+        <div id="scheduleStatus" class="schedule-body">
+          <div class="empty-block">暂无定时状态</div>
+        </div>
+      </section>
+
+      <section class="panel holdings-panel">
+        <div class="panel-head">
+          <h2>持仓状态</h2>
+          <span id="holdingsGenerated">--</span>
+        </div>
+        <div id="holdingsStatus" class="holdings-body">
+          <div class="empty-block">暂无持仓状态</div>
+        </div>
+      </section>
+
+      <section class="panel portfolio-panel">
+        <div class="panel-head">
+          <h2>样本池复核</h2>
+          <span id="portfolioSummary">--</span>
+        </div>
+        <div class="portfolio-controls candidate-filter" role="group" aria-label="样本池复核筛选">
+          <button type="button" data-portfolio-filter="attention" class="active">重点 0</button>
+          <button type="button" data-portfolio-filter="holdings">持仓/观察池 0</button>
+          <button type="button" data-portfolio-filter="candidates">候选 0</button>
+          <button type="button" data-portfolio-filter="all">全部 0</button>
+          <button id="recordPortfolioReviewBtn" type="button">保存复核</button>
+          <button id="acceptVisiblePortfolioCandidatesBtn" type="button" disabled>跟踪样本</button>
+          <button id="copyVisiblePortfolioBtn" type="button" class="primary">复制可见</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>优先级</th>
+                <th>类型</th>
+                <th>代码</th>
+                <th>名称</th>
+                <th>动作</th>
+                <th>价格</th>
+                <th>持仓/观察关系</th>
+                <th>评分</th>
+                <th>依据</th>
+                <th>下一步</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="portfolioBody">
+              <tr>
+                <td colspan="11" class="empty">等待样本池复核...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel trading-memory-panel">
+        <div class="panel-head">
+          <h2>盘后复盘与决策记忆</h2>
+          <div class="panel-head-actions">
+            <button id="archiveTradingMemoryBtn" type="button">归档快照</button>
+            <button id="runPostmarketReviewBtn" type="button" class="primary">AI盘后复盘</button>
+            <button id="copyTradingMemoryBtn" type="button">复制记忆</button>
+            <span id="tradingMemoryGenerated">--</span>
+          </div>
+        </div>
+        <div id="postmarketReviewJobStatus" class="job-status idle">盘后复盘：未手动运行</div>
+        <div id="tradingMemoryStatus" class="memory-body">
+          <div class="empty-block">暂无决策记忆状态</div>
+        </div>
+      </section>
+
+      <section class="panel report-library-panel">
+        <div class="panel-head">
+          <h2>报告文档库</h2>
+          <div class="panel-head-actions">
+            <button id="generatePostmarketAccountReportBtn" type="button" class="primary">生成收盘报告</button>
+            <button id="refreshReportLibraryBtn" type="button">刷新文档库</button>
+            <span id="reportLibrarySummary">--</span>
+          </div>
+        </div>
+        <div class="report-library-controls">
+          <button type="button" data-report-filter="all" class="active">全部</button>
+          <button type="button" data-report-filter="account_review">收盘报告</button>
+          <button type="button" data-report-filter="postmarket">盘后复盘</button>
+          <button type="button" data-report-filter="holding_plan">持仓计划</button>
+          <button type="button" data-report-filter="premarket">盘前简报</button>
+          <button type="button" data-report-filter="qmt_support">QMT支持请求</button>
+          <button type="button" data-report-filter="activity">活动/诊断</button>
+          <button type="button" data-report-filter="decision_basis">目标/依据</button>
+        </div>
+        <div id="postmarketAccountReportStatus" class="panel-subline" hidden></div>
+        <div id="latestAccountReviewSummary" class="account-review-summary">
+          <div class="empty-block">等待读取最新收盘账户报告...</div>
+        </div>
+        <div class="report-library-layout">
+          <div class="report-library-list" id="reportLibraryList">
+            <div class="empty-block">等待读取本地 reports 文档...</div>
+          </div>
+          <div class="report-preview">
+            <div class="report-preview-head">
+              <strong id="reportPreviewTitle">选择一篇报告</strong>
+              <span id="reportPreviewMeta">--</span>
+            </div>
+            <pre id="reportPreviewContent">报告内容会显示在这里。</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel advice-panel">
+        <div class="panel-head">
+          <h2>观察池风险测算</h2>
+          <span id="adviceProfile">--</span>
+        </div>
+        <div id="riskProfileEditor" class="risk-profile-editor">
+          <div id="riskCapitalSource" class="risk-capital-source">
+            资金来源：等待持仓资金扫描
+          </div>
+          <div class="risk-profile-grid">
+            <label>单票上限%<input id="riskMaxSingleInput" type="number" min="0.01" max="100" step="0.1"></label>
+            <label>单笔风险%<input id="riskPerTradeInput" type="number" min="0.01" max="100" step="0.1"></label>
+            <label>默认止损%<input id="riskDefaultStopInput" type="number" min="0.01" max="100" step="0.1"></label>
+            <label>整手股数<input id="riskRoundLotInput" type="number" min="1" step="1"></label>
+          </div>
+          <div class="risk-profile-notes">
+            <input id="riskNotesInput" placeholder="备注，可选">
+            <button id="saveRiskProfileBtn" type="button" class="primary">保存风险参数</button>
+            <span id="riskProfileStatus"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>名称</th>
+                <th>价格</th>
+                <th>位置</th>
+                <th>风险线</th>
+                <th>仓位上限</th>
+                <th>当前仓位</th>
+                <th>推荐股数来源</th>
+                <th>盈亏比</th>
+                <th>提示</th>
+              </tr>
+            </thead>
+            <tbody id="adviceBody">
+              <tr>
+                <td colspan="10" class="empty">等待行情和风险参数；观察池不生成推荐股数...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel daily-plan-panel">
+        <div class="panel-head daily-plan-head">
+          <h2>精选持仓计划</h2>
+          <div class="panel-head-actions">
+            <button id="copyDailyPlanBtn" type="button">复制持仓计划</button>
+            <button id="refreshActivityEvidenceBtn" type="button">刷新活动证据</button>
+            <span id="dailyPlanSummary">--</span>
+          </div>
+        </div>
+        <div id="dailyPlanGovernance" class="plan-governance"></div>
+        <div id="activityRefreshStatus" class="panel-subline activity-refresh-status" hidden></div>
+        <div class="daily-plan-controls candidate-filter" role="group" aria-label="持仓计划显示范围">
+          <button type="button" data-daily-plan-filter="core" class="active">推荐持仓 0</button>
+          <button type="button" data-daily-plan-filter="extended">扩展仅复核 0</button>
+          <button type="button" data-daily-plan-filter="all">总复核 0</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>标的</th>
+                <th>持仓状态</th>
+                <th>系统建议</th>
+                <th>依据/缺口/结论</th>
+              </tr>
+            </thead>
+            <tbody id="dailyPlanBody">
+              <tr>
+                <td colspan="4" class="empty">等待持仓计划...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="dailyPlanExcluded" class="plan-excluded"></div>
+      </section>
+
+      <section class="panel premarket-panel">
+        <div class="panel-head">
+          <h2>盘前简报</h2>
+          <span id="premarketDate">--</span>
+        </div>
+        <div id="premarketBrief" class="brief-body">
+          <div class="empty-block">暂无盘前简报，请先运行生成脚本。</div>
+        </div>
+      </section>
+
+      <section class="panel external-notes-panel">
+        <div class="panel-head">
+          <h2>外部线索状态</h2>
+          <span id="externalNotesGenerated">--</span>
+        </div>
+        <div id="premarketNewsConfigEditor" class="news-config-editor">
+          <div class="news-config-head">
+            <strong>盘前新闻配置</strong>
+            <span id="premarketNewsConfigStatus"></span>
+          </div>
+          <div class="news-config-grid">
+            <label>追加美股/全球搜索<textarea id="newsExtraMarketQueriesInput" rows="4"></textarea></label>
+            <label>追加风险搜索<textarea id="newsExtraRiskQueriesInput" rows="4"></textarea></label>
+            <label>追加行业词<textarea id="newsExtraSectorTermsInput" rows="4"></textarea></label>
+            <label>追加公司词<textarea id="newsExtraCompanyTermsInput" rows="4"></textarea></label>
+            <label>来源白名单<textarea id="newsSourceAllowlistInput" rows="3"></textarea></label>
+            <label>来源黑名单<textarea id="newsSourceBlocklistInput" rows="3"></textarea></label>
+            <label>标题必须包含<textarea id="newsTitleAllowlistInput" rows="3"></textarea></label>
+            <label>标题排除词<textarea id="newsTitleBlocklistInput" rows="3"></textarea></label>
+          </div>
+          <div class="news-config-actions">
+            <button id="savePremarketNewsConfigBtn" type="button" class="primary">保存配置</button>
+            <span id="premarketNewsConfigHint">每行一条；保存后下次盘前新闻采集生效。</span>
+          </div>
+          <div class="news-query-preview">
+            <div class="news-query-preview-head">
+              <strong>搜索词预览</strong>
+              <div class="news-query-preview-actions">
+                <button id="refreshPremarketNewsQueryPreviewBtn" type="button">刷新预览</button>
+                <button id="copyPremarketNewsQueriesBtn" type="button">复制搜索词</button>
+              </div>
+            </div>
+            <div id="premarketNewsQueryPreviewBody" class="news-query-preview-body">
+              <div class="empty-block">暂无搜索词预览</div>
+            </div>
+          </div>
+        </div>
+        <div id="externalNotesStatus" class="notes-status-body">
+          <div class="empty-block">暂无外部线索状态</div>
+        </div>
+      </section>
+
+      <section class="panel editor-panel">
+        <div class="panel-head">
+          <h2>观察池设置</h2>
+          <div class="actions">
+            <button id="addStockBtn" type="button">新增</button>
+            <button id="saveWatchlistBtn" type="button" class="primary">保存</button>
+          </div>
+        </div>
+        <div id="saveStatus" class="save-status"></div>
+        <div class="editor-wrap">
+          <table class="editor-table">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>名称</th>
+                <th>成本</th>
+                <th>止损</th>
+                <th>目标</th>
+                <th>计划买入</th>
+                <th>计划卖出</th>
+                <th>仓位</th>
+                <th>备注</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="editorBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel candidates-panel">
+        <div class="panel-head">
+          <h2>候选样本池</h2>
+          <span id="candidateCount">0</span>
+        </div>
+        <div class="candidate-controls">
+          <div class="candidate-filter" role="group" aria-label="候选状态筛选">
+            <button type="button" data-candidate-filter="pending" class="active">未跟踪 0</button>
+            <button type="button" data-candidate-filter="accepted">已跟踪 0</button>
+            <button type="button" data-candidate-filter="rejected">已隐藏 0</button>
+            <button type="button" data-candidate-filter="all">全部 0</button>
+          </div>
+          <div class="candidate-filter score-filter" role="group" aria-label="候选评分筛选">
+            <button type="button" data-candidate-score-filter="all" class="active">全部分数 0</button>
+            <button type="button" data-candidate-score-filter="high">高分 0</button>
+            <button type="button" data-candidate-score-filter="medium">中分 0</button>
+            <button type="button" data-candidate-score-filter="watch">观察 0</button>
+          </div>
+          <div class="candidate-filter tag-filter" role="group" aria-label="候选理由筛选">
+            <button type="button" data-candidate-tag-filter="all" class="active">全部标签 0</button>
+            <button type="button" data-candidate-tag-filter="trend">趋势 0</button>
+            <button type="button" data-candidate-tag-filter="strength">强势 0</button>
+            <button type="button" data-candidate-tag-filter="liquidity">量能 0</button>
+            <button type="button" data-candidate-tag-filter="volatility">低波动 0</button>
+            <button type="button" data-candidate-tag-filter="heat">热度 0</button>
+            <button type="button" data-candidate-tag-filter="risk">风险 0</button>
+          </div>
+          <div class="candidate-tools">
+            <button id="acceptVisibleCandidatesBtn" type="button" disabled>跟踪样本</button>
+            <button id="copyVisibleCandidatesBtn" type="button" class="primary">复制可见</button>
+          </div>
+        </div>
+        <div id="candidateMeta" class="panel-subline candidate-meta">候选生成时间：--</div>
+        <div class="candidate-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th>名称</th>
+                <th>评分</th>
+                <th>收盘</th>
+                <th>5日</th>
+                <th>20日</th>
+                <th>60日</th>
+                <th>波动</th>
+                <th>理由</th>
+                <th>状态</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="candidatesBody">
+              <tr>
+                <td colspan="11" class="empty">暂无候选，请先运行研究同步。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel candidate-history-panel">
+        <div class="panel-head">
+          <h2>候选跟踪记录</h2>
+          <span id="candidateReviewCount">0</span>
+        </div>
+        <div class="candidate-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>代码</th>
+                <th>名称</th>
+                <th>动作</th>
+                <th>评分</th>
+                <th>理由</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody id="candidateReviewsBody">
+              <tr>
+                <td colspan="7" class="empty">暂无候选跟踪记录</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="grid market-grid">
+        <section class="panel quotes-panel">
+          <div class="panel-head">
+            <h2>观察池监控</h2>
+            <span id="refreshHint">自动刷新</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>代码</th>
+                  <th>名称</th>
+                  <th>最新/收盘</th>
+                  <th>涨跌幅</th>
+                  <th>前收</th>
+                  <th>成本</th>
+                  <th>止损</th>
+                  <th>计划买入</th>
+                  <th>计划卖出</th>
+                  <th>目标</th>
+                  <th>更新时间（中国大陆时间/北京时间）</th>
+                  <th>行情状态</th>
+                  <th>来源</th>
+                </tr>
+              </thead>
+              <tbody id="quotesBody">
+                <tr>
+                  <td colspan="13" class="empty">正在等待行情...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel events-panel">
+          <div class="panel-head">
+            <h2>精选提醒 / 持仓风控</h2>
+            <div class="actions event-actions">
+              <span id="eventScopeText" class="event-scope">等待精选持仓范围</span>
+              <span id="eventCount">0</span>
+              <button id="clearEventsBtn" type="button" class="danger">清空全部</button>
+            </div>
+          </div>
+          <div class="event-filter candidate-filter" role="group" aria-label="精选提醒和持仓风控筛选">
+            <button type="button" data-event-filter="recommended" class="active">精选提醒 0</button>
+            <button type="button" data-event-filter="held">持仓风控 0</button>
+            <button type="button" data-event-filter="all">分组查看 0</button>
+          </div>
+          <div id="eventsList" class="events-list">
+            <div class="empty-block">暂无事件</div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/static/app.js?v=20260710-report-filter-kind-map"></script>
+  </body>
+</html>

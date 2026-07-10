@@ -1,0 +1,10 @@
+history:
+  label: "A-share long-history target"
+  sector: "沪深A股"
+  target_start: "20100101"
+  target_end: ""
+  expansion_days: 5000
+  batch_size: 200
+  min_bars_per_stock: 600
+  completion_coverage_pct: 95
+  notes: "Stage target for expanding beyond the current recent-window research data. Full completion still depends on QMT historical data availability and each stock's listing date."
