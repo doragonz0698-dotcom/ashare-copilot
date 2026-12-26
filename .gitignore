@@ -24,6 +24,7 @@ tmp/
 qmt_exports/
 reports/
 *.sqlite
+*.sqlite3
 *.db
 research.db
 research.sqlite3

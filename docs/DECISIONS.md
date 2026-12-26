@@ -1,8 +1,32 @@
 # Decisions
 
-Last updated: 2026-07-10 (Mainland China time / Beijing time)
+## 2026-12-26 · Use Baostock in a separate Linux SQLite DB
+
+Use `baostock_sync.py` (unadjusted daily bars, `adjustflag=3`, volume converted to hands, true China Mon-Fri dates) writing to `ashare_baostock.sqlite3` instead of appending into legacy `ashare_copilot.sqlite3`. Legacy QMT bars had a -1 day LA-timezone date offset; keeping databases separate preserves the historical archive untouched and prevents mixed-offset bars. Automated weekday post-close sync (`ashare-daily-sync.timer`, Mon-Fri 18:30 Asia/Shanghai) is strictly read-only market data ingestion with no broker, account, or AI execution.
+
+## 2026-12-26 · Retire DFZQ QMT
+
+punctum runs native offline research and simulation. Preserve old adapters and account evidence as historical material only. Never restore automatic premarket work or invoke PowerShell from Linux. Keep all non-trading and evidence constraints.
+
+Last updated: 2026-08-28 (Mainland China time / Beijing time)
 
 ## Durable Decisions
+
+### Daily Premarket Scheduler Is Opt-In While Disabled
+
+Decision: The Windows Scheduled Task `AShareCopilotPremarket` must remain disabled until the user explicitly asks to restore automatic daily premarket runs.
+
+Rationale: The user asked to cancel automatic cmd launch. Keeping the task disabled prevents unattended cmd/PowerShell windows and prevents the premarket pipeline from running on a schedule when the operator expects manual control.
+
+Update: At Beijing `2026-08-28 08:34`, `AShareCopilotPremarket` was disabled and verified with `Get-ScheduledTask` as `State=Disabled`. This scheduling change did not run the pipeline, call AI, query QMT accounts/orders/trades, handle credentials, or create any broker action.
+
+### Report Library Logic Is A Separate Read-Only Module
+
+Decision: Report-library scanning, document-kind classification, account-review summary extraction, safe report path validation, and report preview truncation belong in `dashboard_report_library.py`, not inline in `dashboard.py`.
+
+Rationale: `dashboard.py` is already too large and mixes live QMT state, web routing, plan generation, postmarket jobs, caches, and report indexing. The report library is a pure local `reports/` read surface with no QMT/AI/trading side effects, so it can be isolated safely and tested independently. Keeping this boundary prevents future report-filter fixes from further bloating the dashboard controller.
+
+Update: At Beijing `2026-07-11 03:23`, `/api/report-library` and `/api/report-document` were kept on the same response contract while delegating to `dashboard_report_library.py`. Direct module smoke testing and Python compile passed, and the trading-wrapper safety scan found no blocked trading function names.
 
 ### Current Reminder Default Is Selected Alerts, Held Risk Is Separate
 

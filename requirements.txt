@@ -2,3 +2,4 @@ pyyaml
 pandas
 rich
 python-dotenv
+baostock>=0.8.8

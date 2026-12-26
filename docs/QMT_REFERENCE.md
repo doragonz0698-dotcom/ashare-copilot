@@ -1,5 +1,7 @@
 # QMT Reference Notes
 
+Retired 2026-12-26. Historical reference only. Do not start the Windows client or schedule probes.
+
 Last updated: 2026-07-04 (Mainland China time / Beijing time)
 
 Source PDF:

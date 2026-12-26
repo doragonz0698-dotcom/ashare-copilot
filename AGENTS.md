@@ -1,6 +1,6 @@
 # AShare Copilot Agent Notes
 
-This repo is a Windows-local A-share QMT quote monitoring project.
+punctum is the only development and automation host. See README.md for native Linux commands. DFZQ QMT is retired, including all PowerShell jobs, account probes and scheduled premarket work.
 
 ## Safety Boundary
 
@@ -8,8 +8,7 @@ This repo is a Windows-local A-share QMT quote monitoring project.
 - Do not implement real order, cancel, basket order, pre-order, CSV order, file order, or any other trading execution path.
 - Do not add functions named like `order_stock`, `cancel_order_stock`, `place_order`, `passorder`, or equivalent trading wrappers.
 - Do not read, store, print, or copy QMT passwords, trading passwords, fund passwords, account tokens, cookies, or API keys.
-- QMT login is performed manually by the user in the QMT client.
-- Python code may connect only to local QMT market data interfaces for this phase.
+- Use archived local data or explicitly marked simulation. Never start a broker client.
 - AI analysis is disabled by default and may only receive compact event summaries after important events, never raw tick streams.
 
 ## Trading Memory Boundary
@@ -42,6 +41,4 @@ After meaningful work, update:
 
 ## Verification Preference
 
-- For local logic: run `python -m compileall .` and `python monitor.py --mock --mock-ticks 8 --interval 0.01 --cooldown 1`.
-- For QMT connectivity: user must manually open and log in to QMT, then run `python qmt_probe.py`.
-- If the shell's `python` points to the Microsoft Store placeholder, use a real Python 3.10+ environment or the QMT-provided Python environment.
+Run the native Linux checks in README.md. Keep simulation isolated from real databases. Avoid credentials and leave live trading and formal AI writes disabled.

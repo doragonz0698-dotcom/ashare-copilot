@@ -32,6 +32,9 @@ def main():
     # type: () -> int
     configure_output_encoding()
     args = parse_args()
+    if sys.platform != "win32":
+        print("QMT sync retired. Run local_research.py against the historical SQLite archive.")
+        return 2
 
     try:
         from xtquant import xtdata  # type: ignore

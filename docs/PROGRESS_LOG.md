@@ -1,6 +1,52 @@
 # Progress Log
 
+## 2026-12-26 - Non-QMT Baostock daily sync and weekday timer
+
+Added pure-Linux `baostock_sync.py` and offline verification `scripts/baostock_sync_check.py`. Cross-checked Baostock unadjusted OHLC, volume (converted shares/100 to hands), and CNY amount against Eastmoney, Tencent, and legacy QMT bars; discovered legacy `ashare_copilot.sqlite3` stored QMT dates shifted -1 day due to LA local timezone conversion (Sunday-Thursday weeks), so the new Baostock database (`ashare_baostock.sqlite3`) is intentionally kept separate while `ashare_copilot.sqlite3` and `trading_memory.sqlite3` remain untouched. Initial sync populated 326/326 HS300+watchlist symbols (40,395 bars through 2026-12-25, Mon-Fri only, 0 failures). `local_research.py` auto-selected `ashare_baostock.sqlite3`, scored 326 stocks, and generated 30 candidates plus an unofficial `2026-12-25` draft (`official_review=False`, AI skipped). Enabled `ashare-daily-sync.timer` (Mon-Fri 18:30 Asia/Shanghai) and verified an incremental systemd run (`up_to_date=326`, `Result=success`, `ExecMainStatus=0`).
+
+## 2026-12-26 - Native Linux historical replay
+
+Python 3.14 venv, pip check and compileall passed. Mock monitor completed eight ticks. Dashboard returned mock health HTTP 200 and refused a PowerShell job with 410. Three non-mock Linux entrypoints exited 2 before QMT startup. local_research.py processed 13,114,729 archived bars through 2026-07-08, scanned 5,204 stocks and produced 30 candidates plus a nonofficial draft with 80 events. Primary and memory DB sizes and mtimes were unchanged. No broker connection or live claims.
+
 Entries are newest first.
+
+## 2026-08-28 Mainland China Time / Beijing Time - Automatic Premarket Cmd Launch Disabled
+
+### Task Goal
+
+Stop the automatic cmd/PowerShell launch path for the daily premarket workflow.
+
+### Completed
+
+- Located the Windows Scheduled Task `AShareCopilotPremarket`.
+- Disabled the task instead of deleting it, so automatic runs stop while future restoration remains straightforward.
+- Recorded the disabled scheduler state in the project status docs.
+
+### Verification
+
+- `Get-ScheduledTask -TaskName AShareCopilotPremarket -TaskPath \` reports `State=Disabled`.
+- No dashboard code was changed.
+- No premarket pipeline, OpenAI call, QMT account/order/trade query, credential access, broker action, order, cancel, staging, or trading execution path was run.
+
+## 2026-07-11 Mainland China Time / Beijing Time - Dashboard Report Library Modularized
+
+### Task Goal
+
+Review the current code for oversized, duplicated, or confused areas, then make a low-risk modular split without touching QMT trading boundaries.
+
+### Completed
+
+- Identified the largest maintenance hotspots: `dashboard.py` at about 14k lines, `web/app.js` at about 7.6k lines, and several long report/audit generators.
+- Extracted the dashboard report-library scan and document-preview logic from `dashboard.py` into `dashboard_report_library.py`.
+- Kept `/api/report-library` and `/api/report-document` on the same response contract while making `dashboard.py` only route to the new module.
+
+### Verification
+
+- `python -m py_compile dashboard.py dashboard_report_library.py` passed.
+- Direct module smoke test returned `ok=True`, `item_count=141`, and successfully previewed `postmarket/2026-07-09.account-review.md`.
+- Trading-wrapper safety scan found no `order_stock`, `cancel_order_stock`, `place_order`, or `passorder` matches.
+- `monitor.py --mock --mock-ticks 8 --interval 0.01 --cooldown 1` was attempted with both bundled Codex Python and QMT Python, but both environments currently lack `pyyaml`; this verification remains dependency-blocked rather than a report-library split failure.
+- No OpenAI call, QMT account/order/trade query, broker action, order, cancel, staging, password handling, or trading execution path was added.
 
 ## 2026-07-10 Mainland China Time / Beijing Time - Postmarket Readiness Rechecked Before Window
 

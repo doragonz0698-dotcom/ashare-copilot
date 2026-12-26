@@ -1,5 +1,14 @@
 # Next Actions
 
+P0: Monitor weekday post-close `ashare-daily-sync.timer` incremental runs and expand universe (`core` or `all`) when needed.
+P1: Keep `ashare_baostock.sqlite3` separate from legacy `ashare_copilot.sqlite3` and keep mock/unofficial drafts clearly labeled.
+
+All Windows task, client and QMT instructions below are archived as of 2026-12-26.
+
+Current operating state at Beijing `2026-08-28 08:34`: the Windows Scheduled Task `AShareCopilotPremarket` is intentionally disabled, so the daily premarket pipeline should not auto-open cmd/PowerShell or run on its schedule. Use the dashboard/manual scripts only when deliberately requested. If automatic daily premarket runs are wanted again later, explicitly re-enable or re-register that task after confirming the desired Beijing run time and options.
+
+Current operating state at Beijing `2026-07-11 03:23`: the report document library code now belongs in `dashboard_report_library.py`. If report filters, report previews, support-request visibility, or latest account-review summaries regress, inspect that module first, then `web/app.js` filter rendering. Do not put new report-library classification, preview truncation, or report path-safety code back into `dashboard.py`. The next low-risk modularization candidates are frontend report/daily-plan render helpers and dashboard status/report helpers; the high-risk areas to postpone are `build_daily_holding_plan`, `build_today_actions`, and QMT provider loops unless a specific bug requires them.
+
 Current operating state at Beijing `2026-07-10 10:44`: do not start the official postmarket AI/write-memory path yet. `postmarket-learning-readiness-latest` is freshly regenerated and says target `2026-07-10` is `not_due_before_postmarket_window`; official plan and AI package preflight are ready, but the formal learning window starts after Beijing `15:30`. At or after `15:30`, refresh postmarket readiness again, then run the strict official postmarket path only if it still says the official plan and AI gates are ready. The read-only activity gap should remain visible to AI/manual review as a gap; it must not be treated as no orders/no trades.
 
 Current operating state at Beijing `2026-07-10 10:34`: refresh `http://127.0.0.1:8765/` so it loads `app.js?v=20260710-report-filter-kind-map`. In `报告文档库`, use `活动/诊断` to find activity evidence, archive plan, failure, readiness, and recovery diagnostics; use `目标/依据` to find objective evidence and cross-evidence reports; use `盘后复盘` for postmarket review/readiness documents, while `收盘报告` remains the account-review report filter. This is only a navigation/display fix over existing report files. It does not change the activity-evidence gap or the 15:30 postmarket timing rule.

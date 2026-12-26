@@ -32,7 +32,7 @@ def main():
     if not stocks:
         print("没有找到足够历史日线的股票，无法刷新候选。")
         return 3
-    if not args.no_qmt_name_refresh:
+    if sys.platform == "win32" and not args.no_qmt_name_refresh:
         refreshed = refresh_missing_names(args.db, stocks, args.qmt_port)
         if refreshed:
             print("已从 QMT 标的信息补齐股票名称：{} 只".format(refreshed))

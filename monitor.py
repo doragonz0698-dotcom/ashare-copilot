@@ -12,7 +12,6 @@ from analysis.event_engine import EventEngine
 from analysis.position_advisor import PositionAdvisor, load_risk_profile
 from analysis.signals import is_valid_price
 from providers.mock_provider import MockProvider, apply_mock_thresholds
-from providers.qmt_xtdata_provider import QmtXtDataProvider
 from storage.db import init_db, insert_event
 from time_utils import china_now_hms
 
@@ -27,6 +26,12 @@ def main():
     # type: () -> int
     configure_output_encoding()
     args = parse_args()
+    if sys.platform != "win32":
+        if not args.mock or args.qmt_port or getattr(args, "live_holdings", False) or getattr(args, "live_activity", False):
+            print("QMT retired. Use --mock for simulation or local_research.py for archived bars.")
+            return 2
+        if Path(args.db).resolve() == DEFAULT_DB.resolve():
+            args.db = str(PROJECT_DIR / "tmp" / "mock.sqlite3")
     console = Console(legacy_windows=False)
 
     try:
@@ -45,6 +50,7 @@ def main():
         console.print("[dim]mock 模式会在内存中补齐 0 值成本/止损/目标价，方便测试提醒。[/dim]")
     else:
         try:
+            from providers.qmt_xtdata_provider import QmtXtDataProvider
             provider = QmtXtDataProvider(qmt_port=args.qmt_port, run_seconds=args.seconds)
         except RuntimeError as exc:
             console.print("[bold red]{}[/bold red]".format(exc))

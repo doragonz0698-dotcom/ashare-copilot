@@ -1,5 +1,26 @@
 # AShare Copilot
 
+## punctum · Linux 主入口（2026-12-26）
+
+东方证券 QMT 已弃管。旧的 DFZQ、PowerShell、计划任务和账户探针仅供历史追溯。以下命令在仓库根目录运行。
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+env -i PATH=/usr/bin:/bin PYTHON_DOTENV_DISABLED=1 .venv/bin/python local_research.py
+env -i PATH=/usr/bin:/bin PYTHON_DOTENV_DISABLED=1 .venv/bin/python monitor.py --mock --mock-ticks 8 --interval 0.01 --cooldown 1
+env -i PATH=/usr/bin:/bin PYTHON_DOTENV_DISABLED=1 .venv/bin/python dashboard.py --mock --host 127.0.0.1
+```
+
+研究入口需要本地历史库 `ashare_copilot.sqlite3`，也可用 `--db` 指向同结构的可信归档。预留至少一个库大小的临时空间。源库以 SQLite mode=ro 打开，临时副本用于筛选和评分。按最后日线日期过滤事件，读取当日已有计划及项目本地证据，跳过当前账户快照。结果写到独立的 `reports/local_replay/<时间>/`，仅作诊断草稿。辅助证据可能来自其他日期，不作严格时点回测。无 AI 或交易记忆写入。
+
+模拟命令需本地 `watchlist.yaml`，最小测试文件内容为 `stocks: [{code: 300059.SZ}]`。默认模拟事件写入 `tmp/mock.sqlite3`。看板仅供本机模拟，旧页面仍可能展示 Windows 操作说明。不要用模拟结果作真实持仓判断。
+
+---
+
+## Windows 历史记录（停用，以下内容不再作为操作指引）
+
 ## Latest Read-Only Activity Probe Note
 
 When QMT read-only order/trade activity needs to be refreshed from the command line, use explicit confirmation. The most complete standalone diagnostic command is:

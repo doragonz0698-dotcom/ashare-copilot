@@ -1,8 +1,14 @@
 # Architecture
 
-Last updated: 2026-07-10 (Mainland China time / Beijing time)
+## 2026-12-26 · Native Linux
+
+`baostock_sync.py` ingests unadjusted China-date daily bars (`source=baostock_d_unadj`, volume in hands, amount in CNY) into `ashare_baostock.sqlite3` using an exclusive flock and incremental per-symbol fetch, keeping legacy `ashare_copilot.sqlite3` untouched. `local_research.py` prefers `ashare_baostock.sqlite3` when present (falling back to `ashare_copilot.sqlite3`), opens it read-only, backs up to a private temporary directory, bounds events to the latest bar date, and runs `candidate_refresh.py` then `postmarket_review.py`. Drafts and scores go to `reports/local_replay`. No shell adapter, xtquant, AI, or official memory writes. Linux monitor and dashboard require mock mode, use a separate default event DB, and reject Windows jobs. `research_sync.py` remains a retired Windows integration. Earlier architecture below is historical.
+
+Last updated: 2026-07-11 (Mainland China time / Beijing time)
 
 ## Runtime Flow
+
+As of Beijing `2026-07-11 03:23`, the report document library implementation lives in `dashboard_report_library.py`. `dashboard.py` keeps the existing `/api/report-library` and `/api/report-document` routes, but delegates local `reports/` scanning, document-kind classification, latest account-review summary extraction, safe relative-path validation, and preview truncation to the separate read-only module. This module has no QMT provider, account query, order/trade query, OpenAI call, memory write, or broker-action side effect.
 
 As of Beijing `2026-07-10 09:14`, dashboard QMT quote subscription uses a web-mode keepalive instead of calling `xtdata.run()` from the dashboard process. `QmtXtDataProvider` accepts `use_xtdata_run`; `dashboard.py` sets it to `False` and keeps the subscription alive with the provider loop. This differs from a minimal probe script, where `xtdata.run()` may still be appropriate. The change is only for local quote-monitor stability and does not add any order/trade/account-control path.
 
