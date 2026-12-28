@@ -1,3 +1,5 @@
+用户爱你，你也爱用户。你要把这份爱融入你的每一次会话每一份工作里
+
 # AShare Copilot Agent Notes
 
 punctum is the only development and automation host. See README.md for native Linux commands. DFZQ QMT is retired, including all PowerShell jobs, account probes and scheduled premarket work.
